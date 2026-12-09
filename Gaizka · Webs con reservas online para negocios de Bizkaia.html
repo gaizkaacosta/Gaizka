@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gaizka · Webs con reservas online para negocios de Bizkaia</title>
+<meta name="claude:search" content="Web personal de Gaizka, desarrollador web de Galdakao (Bizkaia). Presenta servicios de webs y sistema de reservas online para negocios locales como talleres, restaurantes y peluquerías, cómo trabaja, seguridad y protección de datos, precios orientativos y un botón de contacto por WhatsApp. Estilo limpio en azul y papel, con una agenda de citas a mano como imagen principal. También se la puede encontrar como portfolio o página de freelance.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FB;--surface:#FFFFFF;--ink:#14213D;--muted:#4A5675;--accent:#2B4FE0;--on-accent:#FFFFFF;--hl:#FFE066;--line:#D5DBEA;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0F1526;--surface:#18203A;--ink:#EDF0FA;--muted:#A9B3D1;--accent:#8EA3FF;--on-accent:#0F1526;--hl:#4A3F0E;--line:#2B3558;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0F1526;--surface:#18203A;--ink:#EDF0FA;--muted:#A9B3D1;--accent:#8EA3FF;--on-accent:#0F1526;--hl:#4A3F0E;--line:#2B3558;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+section{padding:4rem 0}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800;margin-bottom:1.5rem}
+p{margin:0 0 1rem;max-width:62ch}
+.btn{display:inline-block;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;padding:.85rem 1.4rem;border:2px solid transparent;border-radius:.6rem}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+
+/* Hero */
+.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0}
+.brand{font:800 1.25rem "Bricolage Grotesque",sans-serif;text-decoration:none}
+.hero{display:grid;gap:3rem;align-items:center;padding:2rem 0 4rem}
+.hero h1{font-size:clamp(2.3rem,7vw,4rem);font-weight:800;letter-spacing:-.02em;margin-bottom:1.25rem}
+.hero .lead{font-size:1.2rem;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+@media(min-width:60rem){.hero{grid-template-columns:1.1fr .9fr}}
+
+/* Agenda */
+.agenda{background:var(--surface);border:1px solid var(--line);border-radius:.4rem;padding:1.4rem 1.5rem 1.2rem 2.6rem;transform:rotate(1.6deg);max-width:25rem;justify-self:center;position:relative;box-shadow:0 .6rem 1.6rem rgba(20,33,61,.12);
+  background-image:repeating-linear-gradient(transparent 0 2.1rem,var(--line) 2.1rem 2.15rem);background-position:0 2.6rem}
+.agenda::before{content:"";position:absolute;left:1.7rem;top:0;bottom:0;width:2px;background:#E4572E;opacity:.55}
+.agenda h3{font:600 1.7rem "Caveat",cursive;margin-bottom:.4rem;height:2.1rem}
+.agenda ul{list-style:none;margin:0;padding:0;font:600 1.45rem/2.15rem "Caveat","Segoe Script",cursive}
+.agenda li{height:2.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agenda s{opacity:.55}
+.agenda .new{background:var(--hl);display:inline-block;padding:0 .4rem;border-radius:.2rem;font-family:"Public Sans",sans-serif;font-weight:600;font-size:.92rem;line-height:1.7rem;vertical-align:middle}
+
+/* Servicios */
+.grid{display:grid;gap:1.25rem}
+@media(min-width:48rem){.grid.three{grid-template-columns:repeat(3,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}}
+.item{border-top:3px solid var(--accent);padding-top:1rem}
+.item h3{font-size:1.3rem;margin-bottom:.5rem}
+.item p{color:var(--muted);margin:0}
+
+/* Pasos */
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:1.25rem;counter-reset:s}
+@media(min-width:48rem){ol.steps{grid-template-columns:repeat(3,1fr)}}
+ol.steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.25rem}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:600;margin-bottom:.75rem}
+ol.steps h3{font-size:1.2rem;margin-bottom:.4rem}
+ol.steps p{margin:0;color:var(--muted)}
+
+/* Seguridad */
+.note.sec{margin-top:1.5rem}
+
+/* Precios */
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1.5rem}
+.plan.main{border:2px solid var(--accent)}
+.plan h3{font-size:1.35rem}
+.price{font:800 2rem "Bricolage Grotesque",sans-serif;margin:.5rem 0 1rem}
+.price small{font:400 1rem "Public Sans",sans-serif;color:var(--muted)}
+.plan ul{margin:0;padding-left:1.2rem;color:var(--muted)}
+.plan li{margin-bottom:.35rem}
+.note{margin-top:1.25rem;color:var(--muted);font-size:.95rem}
+
+/* Contacto */
+.contact{background:var(--ink);color:var(--bg);border-radius:1rem;padding:2.5rem 1.5rem;margin-bottom:2rem}
+.contact h2{margin-bottom:.75rem}
+.contact p{color:inherit;opacity:.85}
+.contact .btn{background-color: #0d8316;}
+.contact .btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+footer{padding:0 0 2.5rem;color:var(--muted);font-size:.95rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#inicio">Gaizka</a>
+    <a class="btn ghost" href="#contacto">Contacto</a>
+  </header>
+
+  <main id="inicio">
+    <section class="hero" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo">Tu negocio, con web y citas.</h1>
+        <p class="lead">Hago webs rápidas y sistemas de reservas para negocios locales de Bizkaia: talleres, restaurantes, peluquerías, tiendas… Tus clientes reservan solos y tú dejas de apuntar citas a mano.</p>
+        <div class="actions">
+          <a class="btn" href="#contacto">Pide una web</a>
+          <a class="btn ghost" href="#precios">Ver precios</a>
+        </div>
+      </div>
+      <div class="agenda" role="img" aria-label="Agenda de papel con citas tachadas y una cita reservada online">
+        <h3>Martes 10</h3>
+        <ul aria-hidden="true">
+          <li>10:00 Amaia, revisión</li>
+          <li><s>11:00 Jon, mesa para 6</s> ¿jueves?</li>
+          <li>11:30 Markel, corte y barba</li>
+          <li><span class="new">17:30 Reservado online</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="hago">
+      <h2 id="hago">Qué hago</h2>
+      <div class="grid three">
+        <div class="item"><h3>Tu web</h3><p>Una página clara con tus servicios. Adaptada para que se vea bien en el móvil. Aparece cuando te buscan en Google.</p></div>
+        <div class="item"><h3>Reservas online</h3><p>Tus clientes reservan cita o mesa desde la web. Tú ves todas las reservas en una sola agenda y te llegan avisos.</p></div>
+        <div class="item"><h3>Mantenimiento</h3><p>Me encargo del dominio, el alojamiento y los cambios. Si cambias precios u horarios, me lo dices y lo actualizo.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="como">
+      <h2 id="como">Cómo trabajamos</h2>
+      <ol class="steps">
+        <li><h3>Hablamos</h3><p>Me cuentas cómo trabajas y qué necesitas. Es una charla de 20 minutos, sin compromiso.</p></li>
+        <li><h3>Te enseño un borrador</h3><p>En pocos días ves tu web terminada en una dirección de prueba y pides los cambios que quieras.</p></li>
+        <li><h3>La publico y te acompaño</h3><p>Pongo la web en tu dominio, te explico cómo usarla y sigo disponible 24/7 para lo que necesites.</p></li>
+      </ol>
+    </section>
+
+    <section id="seguridad" aria-labelledby="seg">
+      <h2 id="seg">Tu web y los datos de tus clientes, protegidos</h2>
+      <div class="grid two">
+        <div class="item"><h3>Conexión segura</h3><p>Tu web lleva certificado HTTPS, el candado que ves en el navegador. Los datos que se envían desde ella viajan cifrados.</p></div>
+        <div class="item"><h3>Copias de seguridad</h3><p>Hago copias de tu web de forma periódica. Si algo falla, la recupero y vuelve a funcionar.</p></div>
+        <div class="item"><h3>Siempre actualizada</h3><p>Mantengo al día el sistema y las herramientas de tu web para cerrar los fallos de seguridad conocidos.</p></div>
+        <div class="item"><h3>Datos de tus clientes</h3><p>Las reservas guardan solo los datos necesarios. Incluyo aviso legal, política de privacidad y aviso de cookies, según la normativa de protección de datos (RGPD).</p></div>
+      </div>
+      <p class="note sec">Los accesos y contraseñas de tu web son tuyos: te los entrego al terminar.</p>
+    </section>
+
+    <section id="precios" aria-labelledby="pre">
+      <h2 id="pre">Precios</h2>
+      <div class="grid two">
+        <div class="plan">
+          <h3>Web</h3>
+          <div class="price">desde 400 €</div>
+          <ul><li>Página con servicios, horario y mapa</li><li>Adaptada al móvil</li><li>Ficha en Google lista para aparecer</li></ul>
+        </div>
+        <div class="plan main">
+          <h3>Web con sistema de reservas</h3>
+          <div class="price">desde 800 €</div>
+          <ul><li>Todo lo de la web</li><li>Reservas online con agenda</li><li>Avisos de nuevas citas</li></ul>
+        </div>
+      </div>
+      <p class="note">Mantenimiento opcional desde 50 € al mes. Los precios son orientativos: depende de lo que necesites, y te doy el presupuesto cerrado antes de empezar.</p>
+    </section>
+
+    <section id="contacto" aria-labelledby="con">
+      <div class="contact">
+        <h2 id="con">¿Hablamos?</h2>
+        <p>Trabajo con negocios locales que quieren ganar tiempo y clientes. Escríbeme y te respondo hoy mismo.</p>
+        <div class="actions"><a class="btn" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20quiero%20informaci%C3%B3n%20sobre%20una%20web">Escríbeme por WhatsApp</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 Gaizka · Bizkaia</footer>
+</div>
+</body>
+</html>
