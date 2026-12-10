@@ -88,6 +88,25 @@ ol.steps p{margin:0;color:var(--muted)}
 .contact .btn{background-color: #0d8316;}
 .contact .btn.ghost{background:transparent;color:inherit;border:2px solid currentColor}
 footer{padding:0 0 2.5rem;color:var(--muted);font-size:.95rem}
+
+/* Ajustes generales para móvil */
+html{-webkit-text-size-adjust:100%}
+.wrap{padding-left:max(1.25rem,env(safe-area-inset-left,0px));padding-right:max(1.25rem,env(safe-area-inset-right,0px))}
+.agenda{width:100%}
+
+/* Pantallas pequeñas */
+@media(max-width:40rem){
+  section{padding:2.75rem 0}
+  .hero{gap:2rem;padding:1rem 0 2.5rem}
+  .hero .lead{font-size:1.1rem}
+  .actions .btn{flex:1 1 100%;text-align:center}
+  .agenda{padding:1.2rem 1rem 1rem 2.2rem}
+  .agenda::before{left:1.4rem}
+  .agenda ul{font-size:1.25rem}
+  .plan{padding:1.25rem}
+  .price{font-size:1.75rem}
+  .contact{padding:2rem 1.25rem}
+}
 </style>
 </head>
 <body>
@@ -100,7 +119,7 @@ footer{padding:0 0 2.5rem;color:var(--muted);font-size:.95rem}
   <main id="inicio">
     <section class="hero" aria-labelledby="titulo">
       <div>
-        <h1 id="titulo">Tu negocio, con web y citas.</h1>
+        <h1 id="titulo">Tu negocio, con web y citas online.</h1>
         <p class="lead">Hago webs rápidas y sistemas de reservas para negocios locales de Bizkaia: talleres, restaurantes, peluquerías, tiendas… Tus clientes reservan solos y tú dejas de apuntar citas a mano.</p>
         <div class="actions">
           <a class="btn" href="#contacto">Pide una web</a>
@@ -110,8 +129,8 @@ footer{padding:0 0 2.5rem;color:var(--muted);font-size:.95rem}
       <div class="agenda" role="img" aria-label="Agenda de papel con citas tachadas y una cita reservada online">
         <h3>Martes 10</h3>
         <ul aria-hidden="true">
-          <li>10:00 Amaia, revisión</li>
-          <li><s>11:00 Jon, mesa para 6</s> ¿jueves?</li>
+          <li>10:00 Amaia, corte y tinte</li>
+          <li><s>11:00 Jon</s> ¿jueves?</li>
           <li>11:30 Markel, corte y barba</li>
           <li><span class="new">17:30 Reservado online</span></li>
         </ul>
@@ -167,13 +186,13 @@ footer{padding:0 0 2.5rem;color:var(--muted);font-size:.95rem}
     <section id="contacto" aria-labelledby="con">
       <div class="contact">
         <h2 id="con">¿Hablamos?</h2>
-        <p>Trabajo con negocios locales que quieren ganar tiempo y clientes. Escríbeme y te respondo hoy mismo.</p>
+        <p>Estoy en Galdakao y trabajo con negocios de Bizkaia. Escríbeme y te respondo hoy mismo.</p>
         <div class="actions"><a class="btn" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20quiero%20informaci%C3%B3n%20sobre%20una%20web">Escríbeme por WhatsApp</a></div>
       </div>
     </section>
   </main>
 
-  <footer>© 2026 Gaizka · Bizkaia</footer>
+  <footer>© 2026 Gaizka · Galdakao, Bizkaia</footer>
 </div>
 </body>
 </html>
