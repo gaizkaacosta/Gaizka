@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Gaizka · Te digo dónde pierdes clientes y lo arreglo · Bilbao</title>
   <meta name="description" content="Reviso tu negocio, te digo por dónde se te escapan los clientes y lo arreglo: citas por internet, avisos y webs para negocios de Bilbao y Vizcaya.">
+  <meta name="theme-color" content="#111416">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:title" content="¿Por dónde se te escapan los clientes?">
@@ -14,11 +15,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="img/icono.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=4">
-  <script src="js/tema.js?v=4"></script>
-  <script src="js/particulas.js?v=4" defer></script>
-  <script src="js/efectos.js?v=4" defer></script>
-  <script src="js/contacto.js?v=5" defer></script>
+  <link rel="stylesheet" href="css/styles.css?v=6">
+  <script src="js/tema.js?v=6"></script>
+  <script src="js/particulas.js?v=6" defer></script>
+  <script src="js/efectos.js?v=6" defer></script>
+  <script src="js/politica.js?v=6" defer></script>
+  <script src="js/contacto.js?v=6" defer></script>
 </head>
 <body>
   <canvas id="lienzo" aria-hidden="true"></canvas>
@@ -185,7 +187,9 @@
           <input type="tel" id="telefono" name="telefono" required minlength="9" maxlength="20" autocomplete="tel">
           <label for="mensaje">¿Qué te pasa? <span>(opcional)</span></label>
           <textarea id="mensaje" name="mensaje" rows="3" maxlength="2000"></textarea>
-          <label class="casilla"><input type="checkbox" name="acepto" value="1" required><span>He leído y acepto la <a href="politica-privacidad.html">política de privacidad</a>.</span></label>
+          <label class="casilla"><input type="checkbox" name="acepto" value="1" required><span>He leído y acepto la política de privacidad.</span></label>
+          <!-- Fuera del label: así, al querer leerla, no se marca ni se desmarca la casilla -->
+          <a class="leer-politica" href="politica-privacidad.html" data-politica>Leer la política de privacidad</a>
           <p class="nota">Gaizka usará tus datos solo para responderte. Puedes pedir que los borre cuando quieras.</p>
           <button class="boton linea" type="submit">Que me llame Gaizka</button>
           <p id="estado" role="status"></p>
@@ -197,8 +201,14 @@
 
   <footer class="pie">
     <span>© 2026 Gaizka · Bilbao, Vizcaya</span>
-    <a href="politica-privacidad.html">Política de privacidad</a>
+    <a href="politica-privacidad.html" data-politica>Política de privacidad</a>
     <button type="button" id="botonTema">Cambiar a modo claro</button>
   </footer>
+
+  <!-- La política se lee aquí encima, sin salir de la página ni perder lo escrito (js/politica.js) -->
+  <dialog id="politica" aria-label="Política de privacidad">
+    <div class="politica-barra"><button class="boton" type="button" id="cerrarPolitica">Cerrar y volver</button></div>
+    <div class="texto" id="textoPolitica"></div>
+  </dialog>
 </body>
 </html>

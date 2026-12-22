@@ -4,9 +4,20 @@ const formulario = document.querySelector('#formContacto');
 const estado = document.querySelector('#estado');
 const botonEnviar = formulario.querySelector('button');
 
+const ESPERA_MAXIMA = 15000; // milisegundos
+
 async function pedirJSON(url, opciones) {
-  const respuesta = await fetch(url, opciones);
-  const cuerpo = await respuesta.json();
+  // Con mala cobertura se corta a los 15 segundos, en vez de quedarse en «Enviando…»
+  const corte = new AbortController();
+  const reloj = setTimeout(() => corte.abort(), ESPERA_MAXIMA);
+  let respuesta;
+  let cuerpo;
+  try {
+    respuesta = await fetch(url, { ...opciones, signal: corte.signal });
+    cuerpo = await respuesta.json();
+  } finally {
+    clearTimeout(reloj);
+  }
   if (!respuesta.ok) {
     const error = new Error(cuerpo.error.mensaje);
     error.campos = cuerpo.error.campos ?? {};
@@ -45,13 +56,16 @@ async function enviarFormulario(evento) {
       marcarCampos(error.campos);
     } else {
       // Sin conexión o el servidor no ha contestado con JSON
-      estado.textContent = 'No se ha podido enviar. Escríbeme por WhatsApp o llámame al 644 40 84 08.';
+      estado.textContent = 'No se ha podido enviar. Escríbeme por WhatsApp o llámame al 644\u00a040\u00a084\u00a008.'; // \u00a0: espacio que no parte el número
     }
   } finally {
     botonEnviar.disabled = false;
+    estado.scrollIntoView({ block: 'nearest' }); // que se vea la respuesta en pantallas pequeñas
   }
 }
 
 formulario.addEventListener('submit', enviarFormulario);
 // Al corregir un campo se quita su aviso; si no, el navegador no dejaría volver a enviar
-formulario.addEventListener('input', (evento) => evento.target.setCustomValidity(''));
+for (const tipo of ['input', 'change']) {
+  formulario.addEventListener(tipo, (evento) => evento.target.setCustomValidity(''));
+}

@@ -3,6 +3,12 @@
 
 const raiz = document.documentElement;
 
+// La barra del navegador del móvil, del mismo color que el fondo
+function pintarBarraNavegador() {
+  const color = raiz.dataset.tema === 'claro' ? '#e3e5e4' : '#111416';
+  document.querySelector('meta[name="theme-color"]').content = color;
+}
+
 function leerTema() {
   try {
     return localStorage.getItem('tema');
@@ -12,6 +18,7 @@ function leerTema() {
 }
 
 raiz.dataset.tema = leerTema() === 'claro' ? 'claro' : 'oscuro';
+pintarBarraNavegador();
 
 document.addEventListener('DOMContentLoaded', () => {
   const boton = document.querySelector('#botonTema');
@@ -28,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // No pasa nada: el cambio dura hasta que se cierre la página
     }
     ponerTexto();
+    pintarBarraNavegador();
   });
 
   ponerTexto();

@@ -84,7 +84,13 @@ const DIBUJOS = {
   pregunta: (c) => {
     c.lineWidth = 8;
     c.beginPath();
-    c.roundRect(40, 45, 320, 240, 46);
+    // Esquinas redondas con arcTo: roundRect no existe en móviles de hace unos años
+    c.moveTo(86, 45);
+    c.arcTo(360, 45, 360, 285, 46);
+    c.arcTo(360, 285, 40, 285, 46);
+    c.arcTo(40, 285, 40, 45, 46);
+    c.arcTo(40, 45, 360, 45, 46);
+    c.closePath();
     c.stroke();
     c.beginPath();
     c.moveTo(110, 285);
@@ -219,6 +225,7 @@ let formas = {};
 let puntos = [];
 let colores = {};
 let anterior = 0;
+let anchoMedido = 0;
 const raton = { x: -999, y: -999 };
 const escenas = document.querySelectorAll('[data-escena]');
 
@@ -229,6 +236,25 @@ function medir() {
   lienzo.width = ancho * nitidez;
   lienzo.height = alto * nitidez;
   pincel.setTransform(nitidez, 0, 0, nitidez, 0, 0);
+
+  // Solo si cambia el ancho (al girar el móvil). La barra del navegador cambia el alto
+  // al bajar, y rehacer las escenas en ese momento daría saltos.
+  if (ancho !== anchoMedido) {
+    anchoMedido = ancho;
+    decidirEscenas();
+  }
+}
+
+// Las escenas fijas necesitan que el texto y el móvil quepan a la vez en la pantalla.
+// Si no caben (móvil en horizontal o letra muy grande), los problemas van uno debajo de otro.
+function decidirEscenas() {
+  const raizPagina = document.documentElement;
+  raizPagina.classList.remove('escenas');
+  const enColumnas = ancho >= 992;
+  const altoTexto = Math.max(...Array.from(document.querySelectorAll('.dicho'), (texto) => texto.offsetHeight));
+  const altoMovil = enColumnas ? 0 : 130;
+  const margenes = document.querySelector('.barra').offsetHeight + 75;
+  raizPagina.classList.toggle('escenas', altoTexto + altoMovil + margenes <= alto);
 }
 
 function leerColores() {
@@ -248,7 +274,8 @@ function escenaActual() {
 
     if (escena.classList.contains('problema')) {
       const recorrido = -zona.top / (zona.height - alto); // de 0 a 1 mientras está fija
-      const resuelto = recorrido > 0.38;
+      const hayEscenas = document.documentElement.classList.contains('escenas');
+      const resuelto = !hayEscenas || recorrido > 0.38;
       escena.classList.toggle('resuelto', resuelto);
       if (resuelto) {
         forma = 'telefono';
@@ -318,7 +345,21 @@ function pintar() {
   }
 }
 
+// Si el móvil va justo, se quita la mitad de los puntos (como mucho dos veces)
+let lentos = 0;
+let recortes = 0;
+
+function vigilarFluidez(milisegundos) {
+  lentos = milisegundos > 30 ? lentos + 1 : Math.max(0, lentos - 1);
+  if (lentos > 40 && recortes < 2) {
+    puntos = puntos.filter((punto, i) => i % 2 === 0);
+    recortes++;
+    lentos = 0;
+  }
+}
+
 function fotograma(ahora) {
+  vigilarFluidez(ahora - anterior);
   const segundos = Math.min((ahora - anterior) / 1000, 0.05); // si la pestaña estaba parada, sin saltos
   anterior = ahora;
   moverPuntos(segundos, ahora);
@@ -326,18 +367,22 @@ function fotograma(ahora) {
   requestAnimationFrame(fotograma);
 }
 
-async function empezar() {
-  document.documentElement.classList.add('animada');
-  // Los símbolos ? y € se dibujan con esta letra: hay que esperar a que cargue
-  try {
-    await document.fonts.load('800 40px "Bricolage Grotesque"', '?€');
-  } catch (error) {
-    // Sin la letra se dibujan con otra
-  }
+// Los símbolos ? y € se repiten cuando ya ha cargado su letra
+async function redibujarSimbolos() {
+  await document.fonts.load('800 40px "Bricolage Grotesque"', '?€');
+  formas.pregunta = sacarPuntos(DIBUJOS.pregunta);
+  formas.euro = sacarPuntos(DIBUJOS.euro);
+  decidirEscenas(); // con la letra ya puesta, el texto puede ocupar otra altura
+}
+
+function empezar() {
   for (const nombre of Object.keys(DIBUJOS)) {
     formas[nombre] = sacarPuntos(DIBUJOS[nombre]);
   }
+  // Se pone al final: si algo de arriba falla, la web se queda quieta pero completa
+  document.documentElement.classList.add('animada');
   medir();
+  redibujarSimbolos().catch(() => {}); // sin la letra se quedan con otra parecida
   leerColores();
   puntos = Array.from({ length: CANTIDAD }, (nada, numero) => new Punto(numero));
 
@@ -362,5 +407,10 @@ async function empezar() {
 
 // Quien tiene desactivadas las animaciones en su móvil ve la web quieta y completa
 if (!sinMovimiento) {
-  empezar();
+  try {
+    empezar();
+  } catch (error) {
+    console.error('Sin animaciones:', error);
+    document.documentElement.classList.remove('animada', 'escenas');
+  }
 }
