@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gaizka · Te digo dónde pierdes clientes y lo arreglo · Bilbao</title>
+  <meta name="description" content="Reviso tu negocio, te digo por dónde se te escapan los clientes y lo arreglo: citas por internet, avisos y webs para negocios de Bilbao y Vizcaya.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="¿Por dónde se te escapan los clientes?">
+  <meta property="og:description" content="Reviso tu negocio, te digo dónde los pierdes y lo arreglo. Gaizka, Bilbao.">
+  <!-- og:image necesita la dirección completa: cámbiala cuando tengas dominio propio -->
+  <meta property="og:image" content="https://vps-8268b744.vps.ovh.net/gaizka/img/compartir.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=4">
+  <script src="js/tema.js?v=4"></script>
+  <script src="js/particulas.js?v=4" defer></script>
+  <script src="js/efectos.js?v=4" defer></script>
+  <script src="js/contacto.js?v=5" defer></script>
+</head>
+<body>
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+  <div class="avance" id="avance" aria-hidden="true"></div>
+
+  <!-- La baldosa de Bilbao se dibuja una vez aquí y se reutiliza con <use> -->
+  <svg class="oculto" aria-hidden="true">
+    <symbol id="baldosa" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="90"/>
+      <path class="petalo p1" d="M100 82C70 62 76 28 100 20c24 8 30 42 0 62Z"/>
+      <path class="petalo p2" d="M100 82C70 62 76 28 100 20c24 8 30 42 0 62Z" transform="rotate(90 100 100)"/>
+      <path class="petalo p3" d="M100 82C70 62 76 28 100 20c24 8 30 42 0 62Z" transform="rotate(180 100 100)"/>
+      <path class="petalo p4" d="M100 82C70 62 76 28 100 20c24 8 30 42 0 62Z" transform="rotate(270 100 100)"/>
+      <path d="M100 0v10M100 190v10M0 100h10M190 100h10M0 32A32 32 0 0 0 32 0M168 0a32 32 0 0 0 32 32M200 168a32 32 0 0 0-32 32M32 200a32 32 0 0 0-32-32"/>
+    </symbol>
+  </svg>
+
+  <header class="barra">
+    <a class="marca" href="#inicio">Gaizka</a>
+    <nav aria-label="Principal">
+      <a href="#precios">Precios</a>
+      <a href="#contacto">Contacto</a>
+      <a class="telefono" href="tel:+34644408408">Llamar <span>644 40 84 08</span></a>
+    </nav>
+  </header>
+
+  <main id="inicio">
+
+    <section class="portada" data-escena>
+      <div class="portada-texto">
+        <h1><span>¿Por dónde</span> <span>se te escapan</span> <span>los clientes?</span></h1>
+        <p>Reviso tu negocio, te digo dónde los pierdes y lo arreglo.</p>
+        <a class="boton iman" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20quiero%20que%20revises%20mi%20negocio">Pide tu revisión</a>
+        <p class="nota">Por WhatsApp y sin compromiso. Bilbao y Vizcaya.</p>
+      </div>
+      <!-- En cada .hueco los puntos dibujan la forma de data-forma (ver js/particulas.js) -->
+      <div class="hueco" data-forma="fuga"><svg class="fija" aria-hidden="true"><use href="#baldosa"/></svg></div>
+    </section>
+
+    <section class="frase">
+      <p id="frase">Te llaman, no puedes cogerlo y llaman a otro. No te enteras, porque nadie te lo dice. Yo busco por dónde se van, te lo enseño y lo arreglo.</p>
+    </section>
+
+    <section class="problemas" aria-labelledby="titulo-problemas">
+      <h2 id="titulo-problemas">¿Cuál te suena?</h2>
+
+      <article class="problema" data-escena>
+        <div class="fijo">
+          <div class="dicho">
+            <svg class="marca-1" aria-hidden="true"><use href="#baldosa"/></svg>
+            <h3>Me llaman para pedir cita mientras trabajo</h3>
+            <div class="receta">
+              <p class="solucion">Citas por internet</p>
+              <p>Tus clientes eligen día y hora ellos solos, también cuando has cerrado. Tú lo ves todo en una agenda.</p>
+              <p class="nota">Para peluquerías, barberías, fisios y clínicas.</p>
+              <a class="boton linea" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20me%20llaman%20para%20pedir%20cita%20mientras%20trabajo">Me pasa esto</a>
+            </div>
+          </div>
+          <div class="hueco" data-forma="calendario">
+            <img src="img/citas.webp?v=2" width="780" height="1600" alt="Móvil con la web de una barbería y sus próximas horas libres para reservar.">
+          </div>
+        </div>
+      </article>
+
+      <article class="problema" data-escena>
+        <div class="fijo">
+          <div class="dicho">
+            <svg class="marca-2" aria-hidden="true"><use href="#baldosa"/></svg>
+            <h3>Me preguntan «¿cómo va lo mío?»</h3>
+            <div class="receta">
+              <p class="solucion">Seguimiento en el móvil</p>
+              <p>Tu cliente mira en qué fase está su encargo sin llamarte. Tú solo cambias la fase.</p>
+              <p class="nota">Para carpinterías, talleres, tapicerías y reparaciones.</p>
+              <a class="boton linea" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20mis%20clientes%20me%20preguntan%20mucho%20c%C3%B3mo%20va%20lo%20suyo">Me pasa esto</a>
+            </div>
+          </div>
+          <div class="hueco" data-forma="pregunta">
+            <img src="img/seguimiento.webp?v=2" width="780" height="1720" alt="Móvil con el seguimiento de una cocina a medida: está en marcha y se ve la fecha prevista.">
+          </div>
+        </div>
+      </article>
+
+      <article class="problema" data-escena>
+        <div class="fijo">
+          <div class="dicho">
+            <svg class="marca-3" aria-hidden="true"><use href="#baldosa"/></svg>
+            <h3>Hago trabajos extra que luego no cobro</h3>
+            <div class="receta">
+              <p class="solucion">Permiso antes de empezar</p>
+              <p>Mandas una foto y el precio. El cliente acepta desde el móvil y queda guardado.</p>
+              <p class="nota">Para reformas, talleres e instaladores.</p>
+              <a class="boton linea" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20hago%20trabajos%20extra%20que%20luego%20no%20cobro">Me pasa esto</a>
+            </div>
+          </div>
+          <div class="hueco" data-forma="euro">
+            <img src="img/permiso.webp?v=2" width="780" height="1720" alt="Móvil con un trabajo extra en la reforma de un baño, con foto, precio y los botones Aceptar y Rechazar.">
+          </div>
+        </div>
+      </article>
+
+      <article class="problema" data-escena>
+        <div class="fijo">
+          <div class="dicho">
+            <svg class="marca-4" aria-hidden="true"><use href="#baldosa"/></svg>
+            <h3>Me buscan en Google y se van a otro</h3>
+            <div class="receta">
+              <p class="solucion">Una web que va al grano</p>
+              <p>Nada más abrirla se ve lo importante: qué haces, dónde estás y el botón para llamarte o pedir cita.</p>
+              <p class="nota">Para cualquier negocio de barrio.</p>
+              <a class="boton linea" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20me%20buscan%20en%20Google%20y%20se%20van%20a%20otro">Me pasa esto</a>
+            </div>
+          </div>
+          <div class="hueco" data-forma="mapa">
+            <img src="img/web.webp?v=2" width="780" height="1720" alt="Móvil con la portada de la web de un taller.">
+          </div>
+        </div>
+      </article>
+
+      <p class="nota">Pantallas de demostraciones que he programado yo. Los negocios son inventados.</p>
+    </section>
+
+    <section class="bloque" id="como">
+      <h2>Cómo lo hago</h2>
+      <ol class="pasos">
+        <li><h3>Lo reviso</h3><p>Miro tu ficha de Google, tu web y cómo te piden cita.</p></li>
+        <li><h3>Te lo enseño</h3><p>Te explico qué falla y qué está bien, sin palabras raras.</p></li>
+        <li><h3>Lo arreglo</h3><p>Solo lo que te haga falta. Lo ves terminado antes de publicarlo.</p></li>
+      </ol>
+    </section>
+
+    <section class="bloque" id="precios">
+      <h2>Precios</h2>
+      <div>
+        <dl class="carta">
+          <div><dt>Web</dt><dd>200 € <span>+ 50 € al mes</span></dd></div>
+          <div><dt>Web con citas</dt><dd>400 € <span>+ 75 € al mes</span></dd></div>
+          <div><dt>Seguimiento y permisos</dt><dd>A medida</dd></div>
+        </dl>
+        <p>El pago de cada mes incluye dominio, alojamiento, copias de seguridad, actualizaciones y soporte.</p>
+        <p class="nota">IVA incluido. Pagas la mitad al empezar y la otra mitad al entregarlo.</p>
+      </div>
+    </section>
+
+    <section class="cierre" data-escena>
+      <div class="hueco" data-forma="cerrada"><svg class="fija" aria-hidden="true"><use href="#baldosa"/></svg></div>
+      <h2>¿Cerramos la fuga?</h2>
+    </section>
+
+    <section class="bloque" id="contacto">
+      <h2>Cuéntame qué te pasa</h2>
+      <div>
+        <p>Soy Gaizka. Hablas siempre conmigo y te respondo en el mismo día.</p>
+        <div class="acciones">
+          <a class="boton iman" href="https://wa.me/34644408408?text=Hola%20Gaizka%2C%20quiero%20que%20revises%20mi%20negocio">Escribir por WhatsApp</a>
+          <a class="boton linea" href="tel:+34644408408">Llamar al 644 40 84 08</a>
+        </div>
+
+        <h3>¿Prefieres que te llame yo?</h3>
+        <form id="formContacto" method="post">
+          <div class="trampa" aria-hidden="true"><label>Sitio web <input name="sitio" tabindex="-1" autocomplete="off"></label></div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" required maxlength="100" autocomplete="name">
+          <label for="telefono">Teléfono</label>
+          <input type="tel" id="telefono" name="telefono" required minlength="9" maxlength="20" autocomplete="tel">
+          <label for="mensaje">¿Qué te pasa? <span>(opcional)</span></label>
+          <textarea id="mensaje" name="mensaje" rows="3" maxlength="2000"></textarea>
+          <label class="casilla"><input type="checkbox" name="acepto" value="1" required><span>He leído y acepto la <a href="politica-privacidad.html">política de privacidad</a>.</span></label>
+          <p class="nota">Gaizka usará tus datos solo para responderte. Puedes pedir que los borre cuando quieras.</p>
+          <button class="boton linea" type="submit">Que me llame Gaizka</button>
+          <p id="estado" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pie">
+    <span>© 2026 Gaizka · Bilbao, Vizcaya</span>
+    <a href="politica-privacidad.html">Política de privacidad</a>
+    <button type="button" id="botonTema">Cambiar a modo claro</button>
+  </footer>
+</body>
+</html>

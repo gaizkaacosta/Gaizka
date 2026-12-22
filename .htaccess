@@ -1,0 +1,16 @@
+# Configuración de Apache
+DirectoryIndex index.html
+Options -Indexes
+
+# Lo que no es la web: scripts, notas, configuración de Git y la primera prueba antigua
+<FilesMatch "(\.(sh|md|sql)$|^\.git|^Gaizka)">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 /\.git(/|$)
+
+# El HTML, el CSS y el JS se revisan en cada visita, para no ver versiones viejas
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|html)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

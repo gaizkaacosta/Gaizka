@@ -1,0 +1,6 @@
+# Contraseñas: no se suben nunca (el repositorio es público)
+api/config.php
+database/instalar-local.sql
+
+# Caché de Netlify CLI (ya no se usa)
+.netlify/

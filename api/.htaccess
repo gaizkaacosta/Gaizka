@@ -1,0 +1,4 @@
+# Estos archivos los usa PHP por dentro: no se pueden pedir desde el navegador
+<FilesMatch "^(config|config\.example|db|_comun)\.php$">
+    Require all denied
+</FilesMatch>
