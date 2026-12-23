@@ -22,6 +22,7 @@ pintarBarraNavegador();
 
 document.addEventListener('DOMContentLoaded', () => {
   const boton = document.querySelector('#botonTema');
+  if (!boton) return; // esta página no tiene botón de tema
 
   function ponerTexto() {
     boton.textContent = raiz.dataset.tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
