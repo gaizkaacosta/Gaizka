@@ -140,6 +140,12 @@ h1 span:nth-child(3) { animation-delay: .18s; }
 .pasos li { counter-increment: paso; display: grid; grid-template-columns: 3rem 1fr; gap: .3rem 1rem; padding: 1.4rem 0; border-bottom: 1px solid var(--linea); }
 .pasos li::before { content: counter(paso); grid-row: span 2; color: var(--rojo-texto); font: 800 2.6rem/.9 "Bricolage Grotesque", sans-serif; }
 .pasos li:last-child { border-bottom: 0; padding-bottom: 0; }
+/* Al llegar a cada paso, el número gira en 3D y la línea de abajo se dibuja */
+.pasos li { position: relative; }
+.animada .pasos li::before { transform: perspective(12rem) rotateY(-180deg); transform-origin: .7rem 50%; backface-visibility: hidden; transition: transform 1s .25s cubic-bezier(.16, 1, .3, 1); }
+.animada .pasos .vista::before { transform: perspective(12rem) rotateY(0); }
+.animada .pasos li:not(:last-child)::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transform-origin: left; transition: transform 1.2s .35s cubic-bezier(.16, 1, .3, 1); }
+.animada .pasos .vista:not(:last-child)::after { transform: scaleX(1); }
 
 /* ---------- Precios, como una carta ---------- */
 .carta { margin: 0 0 2rem; border-top: 2px solid var(--tinta); }

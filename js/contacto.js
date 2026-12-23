@@ -50,6 +50,7 @@ async function enviarFormulario(evento) {
     });
     formulario.reset();
     estado.textContent = 'Recibido. Te llamo en cuanto pueda.';
+    document.dispatchEvent(new Event('mensaje-recibido')); // los puntos dibujan un visto
   } catch (error) {
     if (error.campos) {
       estado.textContent = error.message;

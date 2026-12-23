@@ -2,7 +2,9 @@
    Los puntos: cada uno es un cliente
    1. Cada forma se dibuja en un canvas escondido y se sacan puntos de sus píxeles.
    2. En cada fotograma, cada punto se acerca un poco a su sitio en la forma actual.
-   3. Donde no hay forma (textos y precios), los puntos caen como el sirimiri.
+   3. Donde no hay forma (textos), los puntos caen como el sirimiri.
+   4. Las formas son 3D: cada punto tiene también profundidad (z). proyectar() las gira
+      y calcula en qué sitio de la pantalla se ve cada punto.
    ========================================================= */
 
 const lienzo = document.querySelector('#lienzo');
@@ -12,6 +14,10 @@ const CANTIDAD = innerWidth < 768 ? 1700 : 3800;
 const LADO = 400;              // tamaño del canvas escondido donde se dibujan las formas
 const RADIO_RATON = 110;       // a esta distancia los puntos se apartan
 const FUGADOS = 0.16;          // parte de los puntos que se escapa en la portada
+const GROSOR = 0.2;            // fondo de las figuras, comparado con su ancho
+const GROSOR_TELEFONO = 0.07;
+const ENTRADA = 1800;          // milisegundos que tarda una figura en entrar girando
+const CELEBRACION = 3500;      // milisegundos que se ve el visto al recibir un mensaje
 
 /* ---------- Formas ---------- */
 
@@ -131,6 +137,16 @@ const DIBUJOS = {
     c.fill('evenodd');
   },
 
+  // Sale cuando alguien envía el formulario
+  visto: (c) => {
+    c.lineWidth = 58;
+    c.beginPath();
+    c.moveTo(50, 215);
+    c.lineTo(155, 315);
+    c.lineTo(350, 90);
+    c.stroke();
+  },
+
   // Solo el borde: dentro va la captura de verdad
   telefono: (c) => {
     c.lineWidth = 5;
@@ -138,7 +154,15 @@ const DIBUJOS = {
   }
 };
 
-function sacarPuntos(dibujar) {
+// La mitad de los puntos va en la cara de delante y el resto en la de atrás y en los lados
+function elegirProfundidad(grosor) {
+  const suerte = Math.random();
+  if (suerte < 0.5) return grosor / 2;
+  if (suerte < 0.75) return -grosor / 2;
+  return (Math.random() - 0.5) * grosor;
+}
+
+function sacarPuntos(dibujar, grosor = GROSOR) {
   const oculto = document.createElement('canvas');
   oculto.width = LADO;
   oculto.height = LADO;
@@ -162,7 +186,10 @@ function sacarPuntos(dibujar) {
       });
     }
   }
-  return Array.from({ length: CANTIDAD }, () => candidatos[Math.floor(Math.random() * candidatos.length)]);
+  return Array.from({ length: CANTIDAD }, () => {
+    const elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
+    return { ...elegido, z: elegirProfundidad(grosor) };
+  });
 }
 
 /* ---------- Un punto ---------- */
@@ -180,6 +207,7 @@ class Punto {
     this.desvio = Math.random();
     this.seFuga = numero < CANTIDAD * FUGADOS;
     this.opacidad = 0;
+    this.escala = 1;                            // más grande cuanto más cerca
     this.rojo = false;
   }
 
@@ -199,19 +227,26 @@ class Punto {
     this.x += (this.columna * ancho - this.x) * Math.min(1, segundos * 1.2);
     if (this.y > alto + 5) this.y = -5;
     this.rojo = false;
+    this.escala = 1;
     // Solo se ve uno de cada cinco, para que se lea bien el texto
     this.aclarar(this.numero % 5 === 0 ? 0.4 : 0, segundos);
   }
 
-  escapar(caja, segundos) {
+  escapar(caja, giro, segundos) {
     this.fuga += segundos * (0.13 + this.desvio * 0.1);
     if (this.fuga > 1) this.fuga = 0;
     const t = this.fuga;
     const angulo = 0.52 + this.desvio * 0.55;    // el hueco del círculo
     const radio = caja.lado * 0.46;
-    const x = caja.x + Math.cos(angulo) * radio * (0.55 + t * 0.95);
-    const y = caja.y + Math.sin(angulo) * radio * (0.55 + t * 0.6) + t * t * alto * 0.45;
-    this.acercar(x, y, segundos * (t < 0.03 ? 40 : 2.5));
+    // Sale por el hueco de la figura ya girada, viene hacia ti y cae
+    const sitio = proyectar(
+      Math.cos(angulo) * radio * (0.55 + t * 0.95),
+      Math.sin(angulo) * radio * (0.55 + t * 0.6),
+      t * caja.lado * 0.7,
+      giro
+    );
+    this.escala = sitio.cerca;
+    this.acercar(caja.x + sitio.x, caja.y + sitio.y + t * t * alto * 0.45, segundos * (t < 0.03 ? 40 : 2.5));
     this.rojo = t > 0.2;
     this.opacidad = Math.min(1, t * 8) * (1 - t);
   }
@@ -226,12 +261,15 @@ let puntos = [];
 let colores = {};
 let anterior = 0;
 let anchoMedido = 0;
+let ultimaForma = '';
+let llegada = 0;               // momento en que apareció la figura actual
+let finCelebracion = 0;
 const raton = { x: -999, y: -999 };
 const escenas = document.querySelectorAll('[data-escena]');
 
 function medir() {
   const nitidez = Math.min(devicePixelRatio, 2);
-  ancho = innerWidth;
+  ancho = document.documentElement.clientWidth; // sin contar la barra de desplazamiento
   alto = innerHeight;
   lienzo.width = ancho * nitidez;
   lienzo.height = alto * nitidez;
@@ -250,7 +288,7 @@ function medir() {
 function decidirEscenas() {
   const raizPagina = document.documentElement;
   raizPagina.classList.remove('escenas');
-  const enColumnas = ancho >= 992;
+  const enColumnas = innerWidth >= 992; // igual que en el CSS
   const altoTexto = Math.max(...Array.from(document.querySelectorAll('.dicho'), (texto) => texto.offsetHeight));
   const altoMovil = enColumnas ? 0 : 130;
   const margenes = document.querySelector('.barra').offsetHeight + 75;
@@ -262,15 +300,34 @@ function leerColores() {
   colores = { normal: estilo.getPropertyValue('--punto'), rojo: estilo.getPropertyValue('--punto-rojo') };
 }
 
+// El visto, donde menos tapa: en ordenador bajo el título de contacto; en el móvil, en el centro
+function escenaCelebracion() {
+  const columna = document.querySelector('#contacto h2').getBoundingClientRect();
+  const enColumnas = innerWidth >= 992;
+  const lado = enColumnas ? Math.min(columna.width, alto * 0.5) : ancho * 0.7;
+  return {
+    forma: 'visto',
+    captura: null,
+    lado,
+    x: enColumnas ? columna.left + columna.width / 2 : ancho / 2,
+    y: alto / 2,
+    anchoForma: lado,
+    altoForma: lado
+  };
+}
+
 // Devuelve qué forma toca y en qué sitio de la pantalla, o null si toca lluvia
-function escenaActual() {
+function escenaActual(ahora) {
+  if (ahora < finCelebracion) return escenaCelebracion();
+
   for (const escena of escenas) {
     const zona = escena.getBoundingClientRect();
     if (zona.top > alto * 0.55 || zona.bottom < alto * 0.45) continue;
 
     const hueco = escena.querySelector('.hueco');
     let forma = hueco.dataset.forma;
-    let sitio = hueco.getBoundingClientRect();
+    const sitio = hueco.getBoundingClientRect();
+    let captura = null;
 
     if (escena.classList.contains('problema')) {
       const recorrido = -zona.top / (zona.height - alto); // de 0 a 1 mientras está fija
@@ -279,49 +336,97 @@ function escenaActual() {
       escena.classList.toggle('resuelto', resuelto);
       if (resuelto) {
         forma = 'telefono';
-        sitio = hueco.querySelector('img').getBoundingClientRect();
+        captura = hueco.querySelector('img');
       }
     }
 
-    const lado = Math.min(sitio.width, sitio.height) * 0.96;
-    const esTelefono = forma === 'telefono';
+    // offsetWidth: el tamaño de la captura sin contar la inclinación
+    const anchoSitio = captura ? captura.offsetWidth : sitio.width;
+    const altoSitio = captura ? captura.offsetHeight : sitio.height;
+    // 0.86: al girar, lo que se acerca crece y necesita sitio
+    const lado = Math.min(anchoSitio, altoSitio) * (captura ? 1 : 0.86);
     return {
       forma,
+      captura,
       lado,
       x: sitio.left + sitio.width / 2,
       y: sitio.top + sitio.height / 2,
-      anchoForma: esTelefono ? sitio.width + 14 : lado,
-      altoForma: esTelefono ? sitio.height + 14 : lado
+      anchoForma: captura ? anchoSitio + 14 : lado,
+      altoForma: captura ? altoSitio + 14 : lado
     };
   }
   return null;
 }
 
+/* ---------- 3D ---------- */
+
+// Cuánto está girada la figura: se balancea sola y además mira hacia el ratón
+function calcularGiro(caja, ahora) {
+  const hayRaton = raton.x >= 0;
+  const ratonX = hayRaton ? raton.x / ancho - 0.5 : 0;
+  const ratonY = hayRaton ? raton.y / alto - 0.5 : 0;
+  // Las capturas se inclinan poco, para que se puedan leer
+  const fuerza = caja.captura ? 0.3 : 1;
+  // Al aparecer da una vuelta que se va frenando. La baldosa cerrada del final, dos.
+  const falta = Math.max(0, 1 - (ahora - llegada) / ENTRADA); // de 1 a 0
+  const vueltas = caja.captura ? 0 : caja.forma === 'cerrada' ? 2 : 1;
+  const entrada = falta ** 3 * vueltas * Math.PI * 2;
+  const lados = (Math.sin(ahora / 2400) * 0.6 + ratonX * 0.7) * fuerza - entrada;
+  const cabeceo = (Math.cos(ahora / 3100) * 0.22 - 0.12 - ratonY * 0.5) * fuerza;
+  return {
+    lados,
+    cabeceo,
+    cosLados: Math.cos(lados),
+    senLados: Math.sin(lados),
+    cosCabeceo: Math.cos(cabeceo),
+    senCabeceo: Math.sin(cabeceo),
+    distancia: caja.altoForma * 2.4 // de tus ojos a la figura: cuanto menor, más se nota el 3D
+  };
+}
+
+// Gira un punto (x, y, z) y dice dónde se ve en una pantalla plana.
+// Son las mismas cuentas que hace CSS con perspective(), rotateX() y rotateY().
+function proyectar(x, y, z, giro) {
+  // 1. Girar hacia los lados: cambian x y z
+  const x1 = x * giro.cosLados + z * giro.senLados;
+  const z1 = z * giro.cosLados - x * giro.senLados;
+  // 2. Girar arriba y abajo: cambian y y z
+  const y2 = y * giro.cosCabeceo - z1 * giro.senCabeceo;
+  const z2 = y * giro.senCabeceo + z1 * giro.cosCabeceo;
+  // 3. Perspectiva: lo que está más cerca se ve más grande
+  const cerca = giro.distancia / (giro.distancia - z2);
+  return { x: x1 * cerca, y: y2 * cerca, z: z2, cerca };
+}
+
 function moverPuntos(segundos, ahora) {
-  const caja = escenaActual();
-  // Balanceo en 3D: gira un poco solo y otro poco hacia el ratón
-  const haciaRaton = raton.x < 0 ? 0 : raton.x / ancho - 0.5;
-  const giro = Math.sin(ahora / 2600) * 0.32 + haciaRaton * 0.5;
-  const coseno = Math.cos(giro);
-  const seno = Math.sin(giro);
+  const caja = escenaActual(ahora);
+  const forma = caja ? caja.forma : '';
+  if (forma !== ultimaForma) {
+    ultimaForma = forma;
+    llegada = ahora;
+  }
+  const giro = caja ? calcularGiro(caja, ahora) : null;
+
+  // La captura del móvil se inclina igual que los puntos de su borde
+  if (caja?.captura) {
+    caja.captura.style.transform =
+      `perspective(${giro.distancia}px) rotateX(${giro.cabeceo}rad) rotateY(${giro.lados}rad)`;
+  }
 
   for (const punto of puntos) {
     if (!caja) {
       punto.llover(segundos);
     } else if (caja.forma === 'fuga' && punto.seFuga) {
-      punto.escapar(caja, segundos);
+      punto.escapar(caja, giro, segundos);
     } else {
       const destino = formas[caja.forma][punto.numero];
-      let x = destino.x;
-      let y = destino.y;
-      if (caja.forma !== 'telefono') {
-        const cerca = 1 + x * seno * 0.45;       // lo que está más cerca se ve más grande
-        x = x * coseno * cerca;
-        y = y * cerca;
-      }
-      punto.acercar(caja.x + x * caja.anchoForma, caja.y + y * caja.altoForma, segundos);
+      const sitio = proyectar(destino.x * caja.anchoForma, destino.y * caja.altoForma, destino.z * caja.lado, giro);
+      punto.acercar(caja.x + sitio.x, caja.y + sitio.y, segundos);
+      punto.escala = sitio.cerca;
       punto.rojo = destino.rojo;
-      punto.aclarar(0.9, segundos);
+      // Luz: lo de delante brilla y lo del fondo se apaga
+      const luz = 0.6 + sitio.z / caja.lado * 1.4;
+      punto.aclarar(Math.max(0.2, Math.min(1, luz)), segundos);
     }
 
     const dx = punto.x - raton.x;
@@ -341,7 +446,8 @@ function pintar() {
     if (punto.opacidad < 0.02) continue;
     pincel.globalAlpha = punto.opacidad;
     pincel.fillStyle = punto.rojo ? colores.rojo : colores.normal;
-    pincel.fillRect(punto.x, punto.y, punto.tamano, punto.tamano);
+    const tamano = punto.tamano * punto.escala;
+    pincel.fillRect(punto.x, punto.y, tamano, tamano);
   }
 }
 
@@ -377,7 +483,7 @@ async function redibujarSimbolos() {
 
 function empezar() {
   for (const nombre of Object.keys(DIBUJOS)) {
-    formas[nombre] = sacarPuntos(DIBUJOS[nombre]);
+    formas[nombre] = sacarPuntos(DIBUJOS[nombre], nombre === 'telefono' ? GROSOR_TELEFONO : GROSOR);
   }
   // Se pone al final: si algo de arriba falla, la web se queda quieta pero completa
   document.documentElement.classList.add('animada');
@@ -396,6 +502,10 @@ function empezar() {
   document.documentElement.addEventListener('pointerleave', () => {
     raton.x = -999;
     raton.y = -999;
+  });
+  // Lo avisa contacto.js cuando el mensaje ya está guardado
+  document.addEventListener('mensaje-recibido', () => {
+    finCelebracion = performance.now() + CELEBRACION;
   });
   new MutationObserver(leerColores).observe(document.documentElement, { attributeFilter: ['data-tema'] });
 
