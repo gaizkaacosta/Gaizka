@@ -1,7 +1,7 @@
 /* =========================================================
    Web de Gaizka
-   Casi negro, letra enorme y puntos que son clientes.
-   El rojo (--rojo) es para lo que se pulsa y para los clientes que se escapan.
+   Casi negro, letra enorme y puntos que son trabajos.
+   El rojo (--rojo) es para lo que se pulsa y para los trabajos atascados.
    ========================================================= */
 
 @font-face { font-family: "Bricolage Grotesque"; font-weight: 600; font-display: swap; src: url("../fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); }
@@ -84,9 +84,8 @@ h1 span:nth-child(2) { animation-delay: .09s; }
 h1 span:nth-child(3) { animation-delay: .18s; }
 @keyframes subir { from { opacity: 0; transform: translateY(.6em); } }
 
-/* Dibujo quieto de la baldosa: solo se ve si no hay animaciones */
-.fija { display: block; width: min(100%, 26rem); aspect-ratio: 1; margin: 1.5rem auto; fill: none; stroke: var(--tinta); stroke-width: 3; }
-.cierre .fija { --p1: var(--rojo); --p2: var(--rojo); --p3: var(--rojo); --p4: var(--rojo); }
+/* Dibujo quieto del tubo: solo se ve si no hay animaciones */
+.fija { display: block; width: min(100%, 26rem); aspect-ratio: 5 / 3; margin: 1.5rem auto; fill: none; stroke: var(--tinta); stroke-width: 3; }
 .animada .fija { display: none; }
 
 /* ---------- Frase que se enciende al bajar ---------- */
@@ -99,17 +98,22 @@ h1 span:nth-child(3) { animation-delay: .18s; }
 .problemas > h2, .problemas > .nota { padding: 0 var(--lado); }
 .problemas > .nota { max-width: none; padding-bottom: 5rem; }
 .fijo { display: grid; gap: 2rem; padding: 3rem var(--lado); }
-.dicho > svg { width: 3.4rem; height: 3.4rem; margin-bottom: 1.2rem; fill: none; stroke: currentColor; stroke-width: 6; }
+.dicho > svg { display: block; width: 10rem; height: 1.6rem; margin-bottom: 1.4rem; fill: none; stroke: currentColor; stroke-width: 3; }
 .dicho h3 { max-width: 12em; font-size: clamp(2rem, 4.6vw, 4.2rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; }
 .receta { display: grid; gap: .8rem; justify-items: start; margin-top: 1.4rem; }
 .receta p { max-width: 25em; }
 .solucion { color: var(--rojo-texto); font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
 .receta .boton { margin-top: .6rem; }
 .problema .hueco { display: grid; place-items: center; }
-.problema img { width: min(17rem, 80%); height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: 12px; }
+/* La pantalla de ejemplo: la letra va en cqw (parte del ancho de .captura) para que crezca con ella */
+.captura { width: min(24rem, 100%); aspect-ratio: 4 / 5; container-type: size; border-radius: 12px; background: #f4f5f4; color: #15191b; overflow: hidden; }
+.pantalla { display: grid; gap: .55em; padding: 1.4em; font-size: 6cqw; line-height: 1.3; }
+.pantalla .titular { font: 800 1.7em/1.1 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.02em; }
+.pantalla .fila { display: flex; justify-content: space-between; gap: 1em; padding-top: .55em; border-top: 1px solid #a9afae; }
+.pantalla .fuerte { font-weight: 600; }
+.pantalla .aviso { margin-top: .4em; padding: .7em .9em; border: 2px solid #15191b; border-radius: 4px; font-weight: 600; }
 
-/* Cada problema rellena su pétalo de la baldosa */
-.petalo { fill: none; }
+/* Cada problema marca su punto en el camino del trabajo */
 .p1 { fill: var(--p1, none); } .p2 { fill: var(--p2, none); } .p3 { fill: var(--p3, none); } .p4 { fill: var(--p4, none); }
 .marca-1 { --p1: var(--punto-rojo); } .marca-2 { --p2: var(--punto-rojo); } .marca-3 { --p3: var(--punto-rojo); } .marca-4 { --p4: var(--punto-rojo); }
 
@@ -117,13 +121,13 @@ h1 span:nth-child(3) { animation-delay: .18s; }
 .escenas .problema { height: 190vh; height: 190svh; }
 .escenas .fijo { position: sticky; top: 0; height: 100vh; height: 100svh; grid-template-rows: minmax(0, 1fr) auto; gap: 1.8rem; padding-top: 5.6rem; padding-bottom: 1.5rem; }
 .escenas .problema .hueco { position: relative; order: -1; min-height: 0; }
-.escenas .problema img { position: absolute; inset: 0; margin: auto; width: auto; max-width: 80%; height: 100%; object-fit: cover; object-position: top; aspect-ratio: 4 / 5; opacity: 0; scale: .94; transition: opacity .3s, scale .6s cubic-bezier(.16, 1, .3, 1); }
-.escenas .resuelto img { opacity: 1; scale: 1; transition-delay: .3s; }
+.escenas .captura { position: absolute; top: 0; left: 50%; width: auto; height: 100%; translate: -50%; opacity: 0; scale: .94; transition: opacity .3s, scale .6s cubic-bezier(.16, 1, .3, 1); }
+.escenas .resuelto .captura { opacity: 1; scale: 1; transition-delay: .3s; }
 /* pointer-events: mientras no se ve, tampoco se puede pulsar */
 .escenas .receta { opacity: 0; pointer-events: none; translate: 0 1.2rem; transition: opacity .5s, translate .6s cubic-bezier(.16, 1, .3, 1); }
 .escenas .resuelto .receta, .escenas .problema:focus-within .receta { opacity: 1; pointer-events: auto; translate: 0; }
 
-/* ---------- Cierre: la baldosa completa ---------- */
+/* ---------- Cierre: el tubo abierto ---------- */
 .cierre { display: grid; align-content: center; justify-items: center; gap: 2rem; min-height: 100vh; min-height: 100svh; padding: 6rem var(--lado) 2rem; text-align: center; }
 .cierre .hueco { width: min(100%, 36rem); height: 60vh; height: 60svh; }
 
@@ -147,13 +151,12 @@ h1 span:nth-child(3) { animation-delay: .18s; }
 .animada .pasos li:not(:last-child)::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transform-origin: left; transition: transform 1.2s .35s cubic-bezier(.16, 1, .3, 1); }
 .animada .pasos .vista:not(:last-child)::after { transform: scaleX(1); }
 
-/* ---------- Precios, como una carta ---------- */
-.carta { margin: 0 0 2rem; border-top: 2px solid var(--tinta); }
-.carta div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .8rem; padding: 1.2rem 0; border-bottom: 1px solid var(--linea); }
-.carta dt { font-size: 1.6rem; font-weight: 600; }
-.carta dd { margin: 0; font-size: 1.6rem; font-weight: 800; }
-.carta dd span { font: 400 1.25rem "Public Sans", sans-serif; white-space: nowrap; }
-#precios .nota { margin-top: .8rem; }
+/* ---------- La cuenta de horas ---------- */
+input[type="range"] { width: 100%; height: 3rem; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--punto-rojo); cursor: pointer; }
+.resultado { margin-top: 1.8rem; font: 800 clamp(2rem, 5vw, 3.4rem)/1.05 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.03em; }
+#cuenta .nota { margin: .6rem 0 1.8rem; }
+#formCuenta span { font-weight: 800; }
+#citas p { margin-bottom: 1.6rem; }
 
 /* ---------- Contacto ---------- */
 .acciones { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.5rem 0 3.5rem; }
@@ -194,26 +197,24 @@ html:has(#politica[open]) { overflow: hidden; }
 
 /* ---------- Pantallas ---------- */
 @media (max-width: 47.99rem) {
-  .portada .boton, .acciones .boton, form .boton { width: 100%; }
-  .carta dd { width: 100%; }
-  .dicho > svg { display: none; }
+  .portada .boton, .bloque .boton { width: 100%; }
+  /* En el móvil la pantalla de ejemplo es pequeña: menos líneas y letra más grande */
+  .captura { aspect-ratio: 1; }
+  .pantalla { font-size: 7.4cqw; padding: 1.2em; }
+  .pantalla .titular { font-size: 1.45em; }
+  .pantalla .detalle { display: none; }
+  .dicho > svg { width: 7.5rem; height: 1.2rem; margin-bottom: .8rem; }
   .receta { margin-top: .8rem; gap: .5rem; }
 }
 @media (min-width: 48rem) {
   .telefono span { display: inline; }
-  .carta div::before { content: ""; order: 1; flex: 1; border-bottom: 3px dotted var(--linea); }
-  .carta dd { order: 2; }
-  .carta dt, .carta dd { transition: translate .3s ease-out; }
-  .carta div:hover dt { translate: .6rem; }
-  .carta div:hover dd { translate: -.6rem; }
 }
 @media (min-width: 62rem) {
   .portada { grid-template: 1fr / minmax(0, 1.25fr) minmax(0, 1fr); padding-top: 0; }
   .portada-texto { gap: 2rem; padding-bottom: 2rem; }
   .fijo, .escenas .fijo { grid-template: minmax(0, 1fr) / minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 3rem; }
   .problema .hueco, .escenas .problema .hueco { order: 0; height: 100%; }
-  .problema img { aspect-ratio: 39 / 84; }
-  .escenas .problema img { position: static; height: min(100svh - 9rem, 44rem); aspect-ratio: 39 / 84; }
+  .escenas .captura { top: 50%; width: min(24rem, 100%); height: auto; translate: -50% -50%; }
   .bloque { grid-template-columns: minmax(14rem, 22rem) minmax(0, 1fr); gap: 3rem 4rem; }
 }
 /* Móvil en horizontal: texto a la izquierda y dibujo a la derecha */
@@ -243,7 +244,7 @@ html:has(#politica[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   h1 span { animation: none; }
-  .boton, .carta dt, .carta dd { transition: none; }
+  .boton { transition: none; }
 }
 /* Móviles muy estrechos: el menú cabe en una línea */
 @media (max-width: 22rem) {

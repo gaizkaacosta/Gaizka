@@ -1,5 +1,5 @@
 /* =========================================================
-   Los puntos: cada uno es un cliente
+   Los puntos: cada uno es un trabajo de la empresa
    1. Cada forma se dibuja en un canvas escondido y se sacan puntos de sus píxeles.
    2. En cada fotograma, cada punto se acerca un poco a su sitio en la forma actual.
    3. Donde no hay forma (textos), los puntos caen como el sirimiri.
@@ -13,63 +13,80 @@ const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const CANTIDAD = innerWidth < 768 ? 1700 : 3800;
 const LADO = 400;              // tamaño del canvas escondido donde se dibujan las formas
 const RADIO_RATON = 110;       // a esta distancia los puntos se apartan
-const FUGADOS = 0.16;          // parte de los puntos que se escapa en la portada
+const EN_MARCHA = 0.45;        // parte de los puntos que corre por dentro del tubo
 const GROSOR = 0.2;            // fondo de las figuras, comparado con su ancho
-const GROSOR_TELEFONO = 0.07;
+const GROSOR_PANTALLA = 0.07;
 const ENTRADA = 1800;          // milisegundos que tarda una figura en entrar girando
 const CELEBRACION = 3500;      // milisegundos que se ve el visto al recibir un mensaje
 
 /* ---------- Formas ---------- */
 
-function dibujarPetalo(c, giro) {
-  c.save();
-  c.translate(200, 200);
-  c.rotate(giro * Math.PI / 2);
-  c.beginPath();
-  c.moveTo(0, -36);
-  c.bezierCurveTo(-60, -76, -48, -144, 0, -160);
-  c.bezierCurveTo(48, -144, 60, -76, 0, -36);
-  c.restore();
+// Radio del tubo en cada sitio: x va de -0.5 (entrada) a 0.5 (salida).
+// Atascado, en el centro se estrecha hasta quedar casi cerrado.
+function radioTubo(x, abierto) {
+  return abierto ? 0.24 : 0.3 - 0.255 * Math.exp(-((x / 0.13) ** 2));
 }
 
-function dibujarBaldosa(c, abierta) {
-  c.lineWidth = 4;
-  // Con la fuga, al borde y al círculo les falta un trozo abajo a la derecha
-  c.beginPath();
-  c.moveTo(396, abierta ? 230 : 396);
-  c.lineTo(396, 4);
-  c.lineTo(4, 4);
-  c.lineTo(4, 396);
-  c.lineTo(abierta ? 215 : 396, 396);
-  c.stroke();
-  c.beginPath();
-  c.arc(200, 200, 176, abierta ? 1.2 : 0, abierta ? 6.7 : 7);
-  c.stroke();
-  // Los canales de las esquinas, por donde corre el agua
-  const esquinas = [[4, 4, 0], [396, 4, 1], [396, 396, 2], [4, 396, 3]];
-  for (const [x, y, cuarto] of esquinas) {
-    if (abierta && cuarto === 2) continue;
-    c.beginPath();
-    c.arc(x, y, 62, cuarto * Math.PI / 2, (cuarto + 1) * Math.PI / 2);
-    c.stroke();
-  }
-  for (let i = 0; i < 4; i++) {
-    dibujarPetalo(c, i);
-    if (abierta) {
-      c.stroke();
-    } else {
-      c.fillStyle = 'red';
-      c.fill();
-    }
-  }
-  c.beginPath();
-  c.arc(200, 200, 20, 0, 7);
-  c.stroke();
+// Las paredes: unos puntos forman anillos y otros, líneas a lo largo
+function crearTubo(abierto) {
+  return Array.from({ length: CANTIDAD }, () => {
+    let x = Math.random() - 0.5;
+    let angulo = Math.random() * Math.PI * 2;
+    if (Math.random() < 0.6) x = Math.round(x * 14) / 14;
+    else angulo = Math.round(angulo / Math.PI * 6) * Math.PI / 6;
+    const radio = radioTubo(x, abierto);
+    return { x, y: Math.cos(angulo) * radio, z: Math.sin(angulo) * radio, rojo: false };
+  });
+}
+
+// Antes del cuello se va despacio y por eso se amontonan; después, rápido
+function velocidadTubo(x, abierto) {
+  if (abierto) return 0.32;
+  return x > -0.45 && x < -0.05 ? 0.035 : 0.28;
 }
 
 const DIBUJOS = {
-  fuga: (c) => dibujarBaldosa(c, true),
-  cerrada: (c) => dibujarBaldosa(c, false),
+  reloj: (c) => {
+    c.lineWidth = 12;
+    c.beginPath();
+    c.arc(200, 200, 170, 0, 7);
+    c.stroke();
+    for (let hora = 0; hora < 12; hora++) {
+      const angulo = hora * Math.PI / 6;
+      c.beginPath();
+      c.moveTo(200 + Math.cos(angulo) * 135, 200 + Math.sin(angulo) * 135);
+      c.lineTo(200 + Math.cos(angulo) * 152, 200 + Math.sin(angulo) * 152);
+      c.stroke();
+    }
+    c.strokeStyle = 'red';
+    c.lineWidth = 20;
+    c.beginPath();
+    c.moveTo(200, 85);
+    c.lineTo(200, 200);
+    c.lineTo(275, 245);
+    c.stroke();
+  },
+
+  // Un parte de papel con la esquina doblada
+  hoja: (c) => {
+    c.lineWidth = 9;
+    c.beginPath();
+    c.moveTo(255, 25);
+    c.lineTo(70, 25);
+    c.lineTo(70, 375);
+    c.lineTo(330, 375);
+    c.lineTo(330, 100);
+    c.closePath();
+    c.moveTo(255, 25);
+    c.lineTo(255, 100);
+    c.lineTo(330, 100);
+    c.stroke();
+    c.fillRect(110, 150, 180, 14);
+    c.fillRect(110, 200, 180, 14);
+    c.fillStyle = 'red';
+    c.fillRect(110, 250, 180, 14);
+    c.fillRect(110, 300, 110, 14);
+  },
 
   calendario: (c) => {
     c.lineWidth = 7;
@@ -87,54 +104,12 @@ const DIBUJOS = {
     }
   },
 
-  pregunta: (c) => {
-    c.lineWidth = 8;
-    c.beginPath();
-    // Esquinas redondas con arcTo: roundRect no existe en móviles de hace unos años
-    c.moveTo(86, 45);
-    c.arcTo(360, 45, 360, 285, 46);
-    c.arcTo(360, 285, 40, 285, 46);
-    c.arcTo(40, 285, 40, 45, 46);
-    c.arcTo(40, 45, 360, 45, 46);
-    c.closePath();
-    c.stroke();
-    c.beginPath();
-    c.moveTo(110, 285);
-    c.lineTo(95, 360);
-    c.lineTo(185, 285);
-    c.stroke();
-    c.fillStyle = 'red';
-    c.font = '800 210px "Bricolage Grotesque", sans-serif';
-    c.fillText('?', 200, 172);
-  },
-
   euro: (c) => {
     c.font = '800 430px "Bricolage Grotesque", sans-serif';
     c.fillText('€', 200, 215);
     c.globalCompositeOperation = 'source-atop'; // solo pinta encima del símbolo
     c.fillStyle = 'red';
     c.fillRect(0, 285, 400, 115);
-  },
-
-  mapa: (c) => {
-    c.lineWidth = 3;
-    c.globalAlpha = 0.6;
-    for (let i = 0; i < 6; i++) {
-      c.beginPath();
-      c.moveTo(20 + i * 72, 250);
-      c.lineTo(-90 + i * 116, 385);
-      c.stroke();
-      c.strokeRect(-20, 250 + i * i * 6, 440, 0);
-    }
-    c.globalAlpha = 1;
-    c.fillStyle = 'red';
-    c.beginPath();
-    c.moveTo(200, 330);
-    c.bezierCurveTo(150, 240, 95, 200, 95, 130);
-    c.arc(200, 130, 105, Math.PI, 0);
-    c.bezierCurveTo(305, 200, 250, 240, 200, 330);
-    c.arc(200, 130, 42, 0, 7, true);
-    c.fill('evenodd');
   },
 
   // Sale cuando alguien envía el formulario
@@ -147,8 +122,8 @@ const DIBUJOS = {
     c.stroke();
   },
 
-  // Solo el borde: dentro va la captura de verdad
-  telefono: (c) => {
+  // Solo el borde: dentro va la pantalla de ejemplo, que es HTML
+  pantalla: (c) => {
     c.lineWidth = 5;
     c.strokeRect(3, 3, 394, 394);
   }
@@ -203,9 +178,13 @@ class Punto {
     this.prisa = 3 + Math.random() * 5;         // unos llegan antes que otros
     this.caida = 60 + Math.random() * 130;      // velocidad del sirimiri
     this.columna = Math.random();               // su sitio a lo ancho cuando llueve (0 a 1)
-    this.fuga = Math.random();                  // por dónde va su escapada (0 a 1)
-    this.desvio = Math.random();
-    this.seFuga = numero < CANTIDAD * FUGADOS;
+    this.enMarcha = numero < CANTIDAD * EN_MARCHA;
+    this.avance = Math.random() < 0.75          // por dónde va dentro del tubo; casi todos, en el atasco
+      ? -0.45 + Math.random() * 0.4
+      : Math.random() - 0.5;
+    this.carril = Math.sqrt(Math.random()) * 0.85; // lejos o cerca del centro del tubo
+    this.angulo = Math.random() * Math.PI * 2;
+    this.ritmo = 0.6 + Math.random() * 0.8;
     this.opacidad = 0;
     this.escala = 1;                            // más grande cuanto más cerca
     this.rojo = false;
@@ -232,23 +211,20 @@ class Punto {
     this.aclarar(this.numero % 5 === 0 ? 0.4 : 0, segundos);
   }
 
-  escapar(caja, giro, segundos) {
-    this.fuga += segundos * (0.13 + this.desvio * 0.1);
-    if (this.fuga > 1) this.fuga = 0;
-    const t = this.fuga;
-    const angulo = 0.52 + this.desvio * 0.55;    // el hueco del círculo
-    const radio = caja.lado * 0.46;
-    // Sale por el hueco de la figura ya girada, viene hacia ti y cae
-    const sitio = proyectar(
-      Math.cos(angulo) * radio * (0.55 + t * 0.95),
-      Math.sin(angulo) * radio * (0.55 + t * 0.6),
-      t * caja.lado * 0.7,
-      giro
-    );
+  recorrerTubo(caja, giro, segundos) {
+    const abierto = caja.forma === 'fluye';
+    this.avance += velocidadTubo(this.avance, abierto) * this.ritmo * segundos;
+    this.angulo += segundos * 0.35;
+    const haSalido = this.avance > 0.62;
+    if (haSalido) this.avance = -0.62;           // vuelve a entrar como un trabajo nuevo
+
+    const radio = radioTubo(this.avance, abierto) * this.carril * caja.lado;
+    const sitio = proyectar(this.avance * caja.lado, Math.cos(this.angulo) * radio, Math.sin(this.angulo) * radio, giro);
     this.escala = sitio.cerca;
-    this.acercar(caja.x + sitio.x, caja.y + sitio.y + t * t * alto * 0.45, segundos * (t < 0.03 ? 40 : 2.5));
-    this.rojo = t > 0.2;
-    this.opacidad = Math.min(1, t * 8) * (1 - t);
+    this.acercar(caja.x + sitio.x, caja.y + sitio.y, haSalido ? 9 : segundos * 2);
+    this.rojo = !abierto && this.avance > -0.45 && this.avance < -0.03;
+    // Aparece y desaparece poco a poco en los extremos
+    this.opacidad = Math.max(0, Math.min(1, (0.62 - Math.abs(this.avance)) * 7));
   }
 }
 
@@ -335,8 +311,8 @@ function escenaActual(ahora) {
       const resuelto = !hayEscenas || recorrido > 0.38;
       escena.classList.toggle('resuelto', resuelto);
       if (resuelto) {
-        forma = 'telefono';
-        captura = hueco.querySelector('img');
+        forma = 'pantalla';
+        captura = hueco.querySelector('.captura');
       }
     }
 
@@ -344,7 +320,10 @@ function escenaActual(ahora) {
     const anchoSitio = captura ? captura.offsetWidth : sitio.width;
     const altoSitio = captura ? captura.offsetHeight : sitio.height;
     // 0.86: al girar, lo que se acerca crece y necesita sitio
-    const lado = Math.min(anchoSitio, altoSitio) * (captura ? 1 : 0.86);
+    // El tubo es más ancho que alto, así que aprovecha más el ancho
+    const esTubo = forma === 'atasco' || forma === 'fluye';
+    const altoUtil = esTubo ? altoSitio * 1.4 : altoSitio;
+    const lado = Math.min(anchoSitio, altoUtil) * (captura ? 1 : 0.86);
     return {
       forma,
       captura,
@@ -367,9 +346,9 @@ function calcularGiro(caja, ahora) {
   const ratonY = hayRaton ? raton.y / alto - 0.5 : 0;
   // Las capturas se inclinan poco, para que se puedan leer
   const fuerza = caja.captura ? 0.3 : 1;
-  // Al aparecer da una vuelta que se va frenando. La baldosa cerrada del final, dos.
+  // Al aparecer da una vuelta que se va frenando
   const falta = Math.max(0, 1 - (ahora - llegada) / ENTRADA); // de 1 a 0
-  const vueltas = caja.captura ? 0 : caja.forma === 'cerrada' ? 2 : 1;
+  const vueltas = caja.captura ? 0 : 1;
   const entrada = falta ** 3 * vueltas * Math.PI * 2;
   const lados = (Math.sin(ahora / 2400) * 0.6 + ratonX * 0.7) * fuerza - entrada;
   const cabeceo = (Math.cos(ahora / 3100) * 0.22 - 0.12 - ratonY * 0.5) * fuerza;
@@ -407,7 +386,7 @@ function moverPuntos(segundos, ahora) {
   }
   const giro = caja ? calcularGiro(caja, ahora) : null;
 
-  // La captura del móvil se inclina igual que los puntos de su borde
+  // La pantalla de ejemplo se inclina igual que los puntos de su borde
   if (caja?.captura) {
     caja.captura.style.transform =
       `perspective(${giro.distancia}px) rotateX(${giro.cabeceo}rad) rotateY(${giro.lados}rad)`;
@@ -416,8 +395,8 @@ function moverPuntos(segundos, ahora) {
   for (const punto of puntos) {
     if (!caja) {
       punto.llover(segundos);
-    } else if (caja.forma === 'fuga' && punto.seFuga) {
-      punto.escapar(caja, giro, segundos);
+    } else if ((caja.forma === 'atasco' || caja.forma === 'fluye') && punto.enMarcha) {
+      punto.recorrerTubo(caja, giro, segundos);
     } else {
       const destino = formas[caja.forma][punto.numero];
       const sitio = proyectar(destino.x * caja.anchoForma, destino.y * caja.altoForma, destino.z * caja.lado, giro);
@@ -473,18 +452,19 @@ function fotograma(ahora) {
   requestAnimationFrame(fotograma);
 }
 
-// Los símbolos ? y € se repiten cuando ya ha cargado su letra
+// El símbolo € se repite cuando ya ha cargado su letra
 async function redibujarSimbolos() {
-  await document.fonts.load('800 40px "Bricolage Grotesque"', '?€');
-  formas.pregunta = sacarPuntos(DIBUJOS.pregunta);
+  await document.fonts.load('800 40px "Bricolage Grotesque"', '€');
   formas.euro = sacarPuntos(DIBUJOS.euro);
   decidirEscenas(); // con la letra ya puesta, el texto puede ocupar otra altura
 }
 
 function empezar() {
   for (const nombre of Object.keys(DIBUJOS)) {
-    formas[nombre] = sacarPuntos(DIBUJOS[nombre], nombre === 'telefono' ? GROSOR_TELEFONO : GROSOR);
+    formas[nombre] = sacarPuntos(DIBUJOS[nombre], nombre === 'pantalla' ? GROSOR_PANTALLA : GROSOR);
   }
+  formas.atasco = crearTubo(false);
+  formas.fluye = crearTubo(true);
   // Se pone al final: si algo de arriba falla, la web se queda quieta pero completa
   document.documentElement.classList.add('animada');
   medir();
