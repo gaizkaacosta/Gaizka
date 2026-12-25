@@ -41,7 +41,7 @@ function prepararEntradas() {
     }
   }, { rootMargin: '0px 0px -8% 0px' });
 
-  document.querySelectorAll('.bloque h2, .pasos li').forEach((elemento) => {
+  document.querySelectorAll('.bloque h2, .pasos li, .sitios li').forEach((elemento) => {
     elemento.classList.add('entra');
     observador.observe(elemento);
   });

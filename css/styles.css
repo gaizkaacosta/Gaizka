@@ -76,6 +76,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .portada-texto { display: grid; gap: 1.4rem; align-content: center; justify-items: start; }
 .portada-texto p:not(.nota) { max-width: 22em; font-size: clamp(1.35rem, 2.2vw, 1.8rem); line-height: 1.35; }
 .portada .nota { margin-top: -.5rem; }
+.portada-texto p.oficio { max-width: none; color: var(--suave); font-size: clamp(1.125rem, 1.6vw, 1.4rem); font-weight: 600; }
 .hueco { min-height: 17rem; }
 
 /* El título sube línea a línea al cargar */
@@ -151,6 +152,11 @@ h1 span:nth-child(3) { animation-delay: .18s; }
 .animada .pasos li:not(:last-child)::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--tinta); transform: scaleX(0); transform-origin: left; transition: transform 1.2s .35s cubic-bezier(.16, 1, .3, 1); }
 .animada .pasos .vista:not(:last-child)::after { transform: scaleX(1); }
 
+/* ---------- Otros sitios donde se para: como los pasos, pero sin número porque no llevan orden ---------- */
+.sitios { margin: 2rem 0 0; padding: 0; list-style: none; border-top: 2px solid var(--tinta); }
+.sitios li { display: grid; gap: .3rem 1rem; padding: 1.4rem 0; border-bottom: 1px solid var(--linea); }
+.sitios li:last-child { border-bottom: 0; padding-bottom: 0; }
+
 /* ---------- La cuenta de horas ---------- */
 input[type="range"] { width: 100%; height: 3rem; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--punto-rojo); cursor: pointer; }
 .resultado { margin-top: 1.8rem; font: 800 clamp(2rem, 5vw, 3.4rem)/1.05 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.03em; }
@@ -208,6 +214,7 @@ html:has(#politica[open]) { overflow: hidden; }
 }
 @media (min-width: 48rem) {
   .telefono span { display: inline; }
+  .sitios li { grid-template-columns: 11rem 1fr; align-items: baseline; }
 }
 @media (min-width: 62rem) {
   .portada { grid-template: 1fr / minmax(0, 1.25fr) minmax(0, 1fr); padding-top: 0; }
@@ -229,10 +236,11 @@ html:has(#politica[open]) { overflow: hidden; }
 @media (max-width: 61.99rem) and (max-height: 28rem) and (orientation: landscape) {
   .barra { padding-top: 0; padding-bottom: 0; }
   .barra a { padding: .55rem 0; }
-  .portada { min-height: calc(100vh - 3.4rem); min-height: calc(100svh - 3.4rem); }
+  .portada { min-height: calc(100vh - 3.4rem); min-height: calc(100svh - 3.4rem); padding-top: .7rem; }
   .portada-texto { gap: .7rem; align-content: start; }
   .portada h1 { font-size: min(7vw, 11vh); }
   .portada-texto p:not(.nota) { font-size: 1.2rem; }
+  .portada-texto p.oficio { font-size: 1rem; line-height: 1.2; white-space: nowrap; }
   .portada .boton { padding: .8rem 1.6rem; }
   .portada .nota { margin-top: 0; }
 }
